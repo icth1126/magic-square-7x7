@@ -1,0 +1,1 @@
+# magic-square-7x7
