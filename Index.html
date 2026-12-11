@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>7 階幻方挑戰 · Magic Square 7×7</title>
+  <meta name="description" content="免費線上 7 階幻方益智遊戲：填入 1–49 不重複數字令每行、每列及對角線總和等於 175，內置側面觸控數字鍵盤與 1–49 快速選號，適合手機、平板與電腦遊玩。" />
+  <meta property="og:title" content="7 階幻方挑戰 · Magic Square 7×7" />
+  <meta property="og:description" content="填入 1–49 不重複數字令每行、每列與對角線總和等於 175！附設側面觸控數字鍵盤，手機點開即玩。" />
+  <meta property="og:type" content="website" />
+  <style>
+    /* Standalone Theme Tokens (Light default + Auto Dark + Manual Toggle) */
+    html {
+      --ms-bg: #f3f5f8;
+      --ms-card: #ffffff;
+      --ms-surface: #f7f9fc;
+      --ms-surface-fixed: #ebeff5;
+      --ms-border: #d8dfe9;
+      --ms-border-subtle: #e7ecf3;
+      --ms-fg: #171c26;
+      --ms-muted: #5e687c;
+      --ms-primary: #2563eb;
+      --ms-primary-hover: #1d4ed8;
+      --ms-primary-soft: #eef4ff;
+      --ms-primary-mid: #dbe8ff;
+      --ms-primary-fg: #ffffff;
+      --ms-success: #15803d;
+      --ms-success-soft: #ecfdf3;
+      --ms-success-border: #86efac;
+      --ms-error: #dc2626;
+      --ms-error-soft: #fef2f2;
+      --ms-error-border: #fca5a5;
+      --ms-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --ms-key-shadow: 0 2px 0 #cfd7e3;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) {
+        --ms-bg: #101319;
+        --ms-card: #171b23;
+        --ms-surface: #1f2531;
+        --ms-surface-fixed: #272f3f;
+        --ms-border: #323c4f;
+        --ms-border-subtle: #252d3c;
+        --ms-fg: #f1f5f9;
+        --ms-muted: #94a3b8;
+        --ms-primary: #3b82f6;
+        --ms-primary-hover: #60a5fa;
+        --ms-primary-soft: #172540;
+        --ms-primary-mid: #1d345e;
+        --ms-primary-fg: #ffffff;
+        --ms-success: #4ade80;
+        --ms-success-soft: #112a1c;
+        --ms-success-border: #206b3f;
+        --ms-error: #f87171;
+        --ms-error-soft: #2e1518;
+        --ms-error-border: #802d33;
+        --ms-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        --ms-key-shadow: 0 2px 0 #0a0d12;
+        color-scheme: dark;
+      }
+    }
+
+    html[data-theme="dark"] {
+      --ms-bg: #101319;
+      --ms-card: #171b23;
+      --ms-surface: #1f2531;
+      --ms-surface-fixed: #272f3f;
+      --ms-border: #323c4f;
+      --ms-border-subtle: #252d3c;
+      --ms-fg: #f1f5f9;
+      --ms-muted: #94a3b8;
+      --ms-primary: #3b82f6;
+      --ms-primary-hover: #60a5fa;
+      --ms-primary-soft: #172540;
+      --ms-primary-mid: #1d345e;
+      --ms-primary-fg: #ffffff;
+      --ms-success: #4ade80;
+      --ms-success-soft: #112a1c;
+      --ms-success-border: #206b3f;
+      --ms-error: #f87171;
+      --ms-error-soft: #2e1518;
+      --ms-error-border: #802d33;
+      --ms-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --ms-key-shadow: 0 2px 0 #0a0d12;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--ms-bg);
+      color: var(--ms-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 20px;
+      }
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Container & Cards */
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--ms-card);
+      border: 1px solid var(--ms-border);
+      border-radius: 16px;
+      box-shadow: var(--ms-shadow);
+    }
+
+    /* Header */
+    .header {
+      padding: 14px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--ms-primary-soft);
+      border: 1px solid var(--ms-primary-mid);
+      color: var(--ms-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ms-muted);
+    }
+
+    .brand-sub strong {
+      color: var(--ms-fg);
+    }
+
+    .brand-sub .target-num {
+      color: var(--ms-primary);
+      font-weight: 700;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill .lbl {
+      color: var(--ms-muted);
+    }
+
+    .stat-pill .val {
+      font-weight: 700;
+      color: var(--ms-fg);
+    }
+
+    .icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--ms-primary);
+      background: var(--ms-primary-soft);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ms-border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .diff-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .diff-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ms-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 120ms ease;
+    }
+
+    .diff-btn:hover {
+      color: var(--ms-fg);
+    }
+
+    .diff-btn.is-active {
+      background: var(--ms-primary-soft);
+      border-color: var(--ms-primary-mid);
+      color: var(--ms-primary);
+      font-weight: 700;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border);
+      color: var(--ms-fg);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--ms-key-shadow);
+      transition: transform 80ms ease, background-color 110ms ease, border-color 110ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--ms-primary-soft);
+      border-color: var(--ms-primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--ms-primary);
+      border-color: var(--ms-primary);
+      color: var(--ms-primary-fg);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ms-primary-hover);
+      border-color: var(--ms-primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--ms-error-soft);
+      border-color: var(--ms-error-border);
+      color: var(--ms-error);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--ms-error);
+      background: var(--ms-error-soft);
+    }
+
+    /* Victory Banner */
+    .victory-banner {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--ms-success-soft);
+      border: 1px solid var(--ms-success-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: popIn 200ms ease-out;
+    }
+
+    .victory-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .victory-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--ms-card);
+      border: 1px solid var(--ms-success-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .victory-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ms-success);
+    }
+
+    .victory-sub {
+      font-size: 12px;
+      color: var(--ms-fg);
+      margin-top: 2px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 680px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 276px;
+      }
+
+      .workspace.keypad-left {
+        grid-template-columns: 276px minmax(0, 1fr);
+      }
+
+      .workspace.keypad-left .keypad-card {
+        order: -1;
+      }
+    }
+
+    /* Board Card */
+    .board-card {
+      padding: 14px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .board-card {
+        padding: 16px;
+      }
+    }
+
+    .context-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--ms-border-subtle);
+      font-size: 12px;
+    }
+
+    .context-text {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--ms-muted);
+    }
+
+    .context-text strong {
+      color: var(--ms-fg);
+    }
+
+    .dup-alert {
+      color: var(--ms-error);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .board-wrap {
+      width: 100%;
+      max-width: 510px;
+      margin: 0 auto;
+    }
+
+    .grid-8 {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    @media (min-width: 480px) {
+      .grid-8 {
+        gap: 6px;
+      }
+    }
+
+    .board-top-row {
+      margin-bottom: 4px;
+      align-items: center;
+    }
+
+    @media (min-width: 480px) {
+      .board-top-row {
+        margin-bottom: 6px;
+      }
+    }
+
+    .board-legend {
+      grid-column: span 7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ms-muted);
+      padding: 0 2px;
+    }
+
+    .legend-items {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch-fixed {
+      background: var(--ms-surface-fixed);
+      border: 1px solid var(--ms-border);
+    }
+
+    .swatch-user {
+      background: var(--ms-primary-soft);
+      border: 1px solid var(--ms-primary);
+    }
+
+    /* Magic Square Cells */
+    .ms-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      background: var(--ms-surface);
+      border: 1.5px solid var(--ms-border);
+      color: var(--ms-fg);
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background-color 110ms ease, border-color 110ms ease, box-shadow 110ms ease;
+    }
+
+    @media (min-width: 480px) {
+      .ms-cell {
+        border-radius: 11px;
+        font-size: 17px;
+      }
+    }
+
+    .ms-cell:hover {
+      border-color: var(--ms-primary);
+    }
+
+    .ms-cell:focus {
+      outline: none;
+    }
+
+    .ms-cell.is-peer {
+      background: var(--ms-primary-soft);
+    }
+
+    .ms-cell.is-diag-peer {
+      background: var(--ms-primary-soft);
+      opacity: 0.92;
+    }
+
+    .ms-cell.is-fixed {
+      background: var(--ms-surface-fixed);
+      color: var(--ms-fg);
+      font-weight: 700;
+    }
+
+    .ms-cell.is-fixed.is-peer {
+      background: var(--ms-primary-mid);
+    }
+
+    .ms-cell.is-user {
+      color: var(--ms-primary);
+      font-weight: 700;
+    }
+
+    .ms-cell.is-hinted {
+      background: var(--ms-success-soft);
+      color: var(--ms-success);
+    }
+
+    .ms-cell.is-selected {
+      background: var(--ms-primary-mid) !important;
+      border-color: var(--ms-primary) !important;
+      box-shadow: inset 0 0 0 1px var(--ms-primary);
+      position: relative;
+      z-index: 2;
+    }
+
+    .ms-cell.is-duplicate {
+      background: var(--ms-error-soft) !important;
+      border-color: var(--ms-error) !important;
+      color: var(--ms-error) !important;
+    }
+
+    .ms-cell.is-typing::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 0.9em;
+      margin-left: 1px;
+      background: var(--ms-primary);
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Sum Badges */
+    .sum-badge {
+      border-radius: 9px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+      color: var(--ms-muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 140ms ease;
+    }
+
+    @media (min-width: 480px) {
+      .sum-badge {
+        border-radius: 11px;
+      }
+    }
+
+    .sum-badge.row-sum {
+      aspect-ratio: 1 / 1;
+    }
+
+    .sum-badge.col-sum,
+    .sum-badge.diag-sum {
+      height: 34px;
+    }
+
+    .sum-badge.sum-active {
+      border-color: var(--ms-primary);
+      color: var(--ms-fg);
+    }
+
+    .sum-badge.sum-ok {
+      background: var(--ms-success-soft);
+      border-color: var(--ms-success-border);
+      color: var(--ms-success);
+      font-weight: 700;
+    }
+
+    .sum-badge.sum-bad {
+      background: var(--ms-error-soft);
+      border-color: var(--ms-error-border);
+      color: var(--ms-error);
+      font-weight: 700;
+    }
+
+    .board-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ms-border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ms-muted);
+    }
+
+    /* Side Keyboard Card */
+    .keypad-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .keypad-card {
+        position: sticky;
+        top: 16px;
+      }
+    }
+
+    .keypad-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-bar {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+    }
+
+    .tab-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ms-muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 120ms ease;
+    }
+
+    .tab-btn.is-active {
+      background: var(--ms-card);
+      color: var(--ms-fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .swap-side-btn {
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .swap-side-btn {
+        display: inline-flex;
+      }
+    }
+
+    .readout-box {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .readout-meta {
+      min-width: 0;
+    }
+
+    .readout-coord {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ms-fg);
+    }
+
+    .readout-sub {
+      font-size: 12px;
+      color: var(--ms-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .readout-val {
+      min-width: 52px;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--ms-card);
+      border: 1px solid var(--ms-border);
+      color: var(--ms-primary);
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 0-9 Numeric Keypad */
+    .keypad-panel, .picker-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pad-key {
+      height: 50px;
+      border-radius: 12px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border);
+      color: var(--ms-fg);
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--ms-key-shadow);
+      transition: transform 75ms ease, background-color 100ms ease, border-color 100ms ease;
+    }
+
+    .pad-key:hover {
+      background: var(--ms-primary-soft);
+      border-color: var(--ms-primary);
+    }
+
+    .pad-key:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: none;
+    }
+
+    .pad-key.is-fn {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pad-key.is-danger {
+      background: var(--ms-error-soft);
+      border-color: var(--ms-error-border);
+      color: var(--ms-error);
+    }
+
+    .pad-key.is-primary {
+      background: var(--ms-primary);
+      border-color: var(--ms-primary);
+      color: var(--ms-primary-fg);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .pad-key.is-primary:hover {
+      background: var(--ms-primary-hover);
+      border-color: var(--ms-primary-hover);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1.25fr repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-key {
+      height: 40px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .nav-key.is-clear {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .auto-next-row {
+      padding-top: 8px;
+      border-top: 1px solid var(--ms-border-subtle);
+      font-size: 12px;
+      color: var(--ms-muted);
+    }
+
+    .auto-next-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .auto-next-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--ms-primary);
+      cursor: pointer;
+    }
+
+    .rem-link-box {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border-subtle);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ms-muted);
+    }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--ms-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .text-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* 1-49 Quick Picker */
+    .picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ms-muted);
+    }
+
+    .picker-head strong {
+      color: var(--ms-fg);
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .num-chip {
+      height: 34px;
+      border-radius: 8px;
+      background: var(--ms-surface);
+      border: 1px solid var(--ms-border);
+      color: var(--ms-fg);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 75ms ease, background-color 100ms ease, border-color 100ms ease, opacity 120ms ease;
+    }
+
+    .num-chip:hover {
+      border-color: var(--ms-primary);
+      background: var(--ms-primary-soft);
+    }
+
+    .num-chip:active {
+      transform: scale(0.92);
+    }
+
+    .num-chip.is-used {
+      opacity: 0.34;
+      background: transparent;
+      text-decoration: line-through;
+    }
+
+    .num-chip.is-current {
+      opacity: 1;
+      background: var(--ms-primary-mid);
+      border-color: var(--ms-primary);
+      color: var(--ms-primary);
+    }
+
+    .num-chip.is-dup {
+      opacity: 1;
+      background: var(--ms-error-soft);
+      border-color: var(--ms-error);
+      color: var(--ms-error);
+    }
+
+    .picker-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .picker-actions .pad-key {
+      height: 40px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="card header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge tabular">7×7</div>
+          <div>
+            <h1 class="brand-title">7 階幻方挑戰</h1>
+            <p class="brand-sub">
+              填入 <strong class="tabular">1–49</strong> 不重複數字，令每行、每列及兩條對角線之和皆為 <span class="target-num tabular">175</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="stats-row tabular">
+          <div class="stat-pill"><span class="lbl">進度</span><span id="stat-progress" class="val">0/49</span></div>
+          <div class="stat-pill"><span class="lbl">完成線</span><span id="stat-lines" class="val">0/16</span></div>
+          <div class="stat-pill"><span class="lbl">時間</span><span id="stat-timer" class="val">00:00</span></div>
+          <button type="button" id="btn-theme" class="icon-btn" title="切換淺色／深色模式" aria-label="切換淺色或深色模式">🌓</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="diff-group" role="group" aria-label="難度選擇">
+          <button type="button" data-diff="easy" class="diff-btn">初級</button>
+          <button type="button" data-diff="medium" class="diff-btn">中級</button>
+          <button type="button" data-diff="hard" class="diff-btn">高級</button>
+          <button type="button" data-diff="blank" class="diff-btn">自由空白</button>
+        </div>
+
+        <div class="action-group">
+          <button type="button" id="btn-undo" class="btn" title="復原上一步 (Ctrl+Z)">↶ 復原</button>
+          <button type="button" id="btn-hint" class="btn" title="為目前空格填入一個提示">💡 提示</button>
+          <button type="button" id="btn-reset" class="btn" title="清除所有自己填寫的數字">重設</button>
+          <button type="button" id="btn-solve" class="btn" title="顯示完整解答">解答</button>
+          <button type="button" id="btn-new" class="btn btn-primary">開新局</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Victory Banner -->
+    <div id="victory-banner" class="victory-banner hidden">
+      <div class="victory-left">
+        <div class="victory-icon">🎉</div>
+        <div>
+          <div class="victory-title">恭喜你！成功完成 7 階幻方！</div>
+          <div id="victory-detail" class="victory-sub">全部 16 條行列與對角線之和皆為 175。</div>
+        </div>
+      </div>
+      <button type="button" id="btn-victory-new" class="btn btn-primary">再挑戰一局</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main id="workspace" class="workspace">
+      <!-- Board -->
+      <section class="card board-card">
+        <div class="context-bar">
+          <div id="cell-context" class="context-text">
+            <strong>點選空格開始填數</strong>
+          </div>
+          <div id="dup-warning" class="dup-alert hidden">
+            <span>⚠</span><span id="dup-warning-text">有重複數字</span>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="grid-8 board-top-row">
+            <div class="board-legend">
+              <span>目標和：<strong class="tabular" style="color:var(--ms-fg)">175</strong></span>
+              <span class="legend-items">
+                <span class="legend-item"><span class="swatch swatch-fixed"></span>預設</span>
+                <span class="legend-item"><span class="swatch swatch-user"></span>自填</span>
+              </span>
+            </div>
+            <div id="sum-diag-anti" class="sum-badge diag-sum tabular" title="副對角線之和（右上至左下，目標 175）">
+              <span style="opacity:0.75">↙</span><span class="sum-val">0</span>
+            </div>
+          </div>
+
+          <div id="board-grid" class="grid-8" role="grid" aria-label="7 階幻方棋盤"></div>
+        </div>
+
+        <div class="board-footer">
+          <span>側邊格仔即時顯示各行、列及對角線總和（綠色 = 175 達標）</span>
+          <span>進度自動儲存</span>
+        </div>
+      </section>
+
+      <!-- Side Touch Number Keyboard -->
+      <aside class="card keypad-card">
+        <div class="keypad-head">
+          <div class="tab-bar" role="tablist">
+            <button type="button" id="tab-keypad" role="tab" aria-selected="true" class="tab-btn is-active">數字鍵盤</button>
+            <button type="button" id="tab-picker" role="tab" aria-selected="false" class="tab-btn">1–49 選號</button>
+          </div>
+          <button type="button" id="btn-swap-side" class="icon-btn swap-side-btn" title="切換鍵盤在左邊或右邊" aria-label="切換鍵盤左右位置">⇄</button>
+        </div>
+
+        <div class="readout-box">
+          <div class="readout-meta">
+            <div id="pad-coord" class="readout-coord">未選取格子</div>
+            <div id="pad-hint-sub" class="readout-sub">點選空格即可輸入</div>
+          </div>
+          <div id="pad-display" class="readout-val tabular">—</div>
+        </div>
+
+        <!-- 0-9 Keypad -->
+        <div id="panel-keypad" class="keypad-panel">
+          <div class="numpad-grid">
+            <button type="button" data-digit="1" class="pad-key tabular">1</button>
+            <button type="button" data-digit="2" class="pad-key tabular">2</button>
+            <button type="button" data-digit="3" class="pad-key tabular">3</button>
+            <button type="button" data-digit="4" class="pad-key tabular">4</button>
+            <button type="button" data-digit="5" class="pad-key tabular">5</button>
+            <button type="button" data-digit="6" class="pad-key tabular">6</button>
+            <button type="button" data-digit="7" class="pad-key tabular">7</button>
+            <button type="button" data-digit="8" class="pad-key tabular">8</button>
+            <button type="button" data-digit="9" class="pad-key tabular">9</button>
+
+            <button type="button" id="key-backspace" class="pad-key is-fn is-danger" title="刪除一位">⌫ 退格</button>
+            <button type="button" data-digit="0" class="pad-key tabular">0</button>
+            <button type="button" id="key-next" class="pad-key is-fn is-primary" title="跳去下一個空格">下一格 ↵</button>
+          </div>
+
+          <div class="nav-grid">
+            <button type="button" id="key-clear" class="pad-key nav-key is-clear" title="清空此格">清空</button>
+            <button type="button" data-move="left" class="pad-key nav-key" aria-label="向左移">←</button>
+            <button type="button" data-move="up" class="pad-key nav-key" aria-label="向上移">↑</button>
+            <button type="button" data-move="down" class="pad-key nav-key" aria-label="向下移">↓</button>
+            <button type="button" data-move="right" class="pad-key nav-key" aria-label="向右移">→</button>
+          </div>
+
+          <div class="auto-next-row">
+            <label>
+              <input id="toggle-auto-next" type="checkbox" />
+              <span>輸入兩位數後自動跳去下一格</span>
+            </label>
+          </div>
+
+          <div class="rem-link-box">
+            <span>尚未使用數字</span>
+            <button type="button" id="btn-goto-picker" class="text-link-btn tabular">
+              剩餘 <span id="remaining-count">49</span> 個 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 1-49 Direct Picker -->
+        <div id="panel-picker" class="picker-panel hidden">
+          <div class="picker-head">
+            <span>一按即填（劃線 = 已用）</span>
+            <strong id="picker-rem" class="tabular">餘 49</strong>
+          </div>
+          <div id="picker-grid" class="picker-grid"></div>
+          <div class="picker-actions">
+            <button type="button" id="picker-clear" class="pad-key is-danger">清除此格</button>
+            <button type="button" id="picker-next" class="pad-key is-primary">跳去下一個空格 ↵</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const N = 7;
+      const TARGET = 175;
+      const MAX_NUM = 49;
+      const SAVE_KEY = 'magic_square_7x7_state_v1';
+      const PREF_KEY = 'magic_square_7x7_prefs_v1';
+
+      const DIFF_CLUES = {
+        easy: 33,
+        medium: 24,
+        hard: 16,
+        blank: 0
+      };
+
+      // State
+      let difficulty = 'easy';
+      let solution = [];
+      let fixed = [];
+      let board = [];
+      let hinted = [];
+      let selected = { r: -1, c: -1 };
+      let freshInput = true;
+      let undoStack = [];
+      let moves = 0;
+      let won = false;
+      let revealed = false;
+      let elapsedBase = 0;
+      let timerStart = Date.now();
+      let timerHandle = null;
+
+      // DOM Refs
+      const workspaceEl = document.getElementById('workspace');
+      const boardGridEl = document.getElementById('board-grid');
+      const pickerGridEl = document.getElementById('picker-grid');
+      const sumDiagAntiEl = document.getElementById('sum-diag-anti');
+      const statProgressEl = document.getElementById('stat-progress');
+      const statLinesEl = document.getElementById('stat-lines');
+      const statTimerEl = document.getElementById('stat-timer');
+      const cellContextEl = document.getElementById('cell-context');
+      const dupWarningEl = document.getElementById('dup-warning');
+      const dupWarningTextEl = document.getElementById('dup-warning-text');
+      const padCoordEl = document.getElementById('pad-coord');
+      const padHintSubEl = document.getElementById('pad-hint-sub');
+      const padDisplayEl = document.getElementById('pad-display');
+      const remainingCountEl = document.getElementById('remaining-count');
+      const pickerRemEl = document.getElementById('picker-rem');
+      const victoryBannerEl = document.getElementById('victory-banner');
+      const victoryDetailEl = document.getElementById('victory-detail');
+      const toggleAutoNextEl = document.getElementById('toggle-auto-next');
+      const btnUndo = document.getElementById('btn-undo');
+      const btnTheme = document.getElementById('btn-theme');
+
+      const cellEls = Array.from({ length: N }, () => Array(N).fill(null));
+      const rowSumEls = Array(N).fill(null);
+      const colSumEls = Array(N).fill(null);
+      let diagMainEl = null;
+      const pickerBtnEls = Array(MAX_NUM + 1).fill(null);
+
+      // ---------- Theme & Preferences ----------
+      function loadPrefs() {
+        try {
+          return JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function savePrefs(patch) {
+        try {
+          const cur = loadPrefs();
+          localStorage.setItem(PREF_KEY, JSON.stringify({ ...cur, ...patch }));
+        } catch {}
+      }
+
+      function getEffectiveTheme() {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark' || attr === 'light') return attr;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'dark' || theme === 'light') {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        btnTheme.textContent = getEffectiveTheme() === 'dark' ? '☀️' : '🌙';
+      }
+
+      function initPrefs() {
+        const prefs = loadPrefs();
+        if (prefs.theme) applyTheme(prefs.theme);
+        else btnTheme.textContent = getEffectiveTheme() === 'dark' ? '☀️' : '🌙';
+
+        if (prefs.keypadLeft) workspaceEl.classList.add('keypad-left');
+        if (typeof prefs.autoNext === 'boolean') toggleAutoNextEl.checked = prefs.autoNext;
+      }
+
+      // ---------- Magic Square Generator ----------
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function applyRandomSymmetry(grid) {
+        let g = grid.map(row => row.slice());
+        const rot = Math.floor(Math.random() * 4);
+        for (let k = 0; k < rot; k++) {
+          const next = Array.from({ length: N }, () => Array(N).fill(0));
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) next[c][N - 1 - r] = g[r][c];
+          }
+          g = next;
+        }
+        if (Math.random() < 0.5) g.forEach(row => row.reverse());
+        return g;
+      }
+
+      function generateSiamese7() {
+        const g = Array.from({ length: N }, () => Array(N).fill(0));
+        let r = 0, c = 3;
+        for (let num = 1; num <= MAX_NUM; num++) {
+          g[r][c] = num;
+          const nr = (r - 1 + N) % N;
+          const nc = (c + 1) % N;
+          if (g[nr][nc] !== 0) r = (r + 1) % N;
+          else { r = nr; c = nc; }
+        }
+        return applyRandomSymmetry(g);
+      }
+
+      function generatePanmagic7() {
+        const mults = [2, 3, 4, 5];
+        const p = mults[Math.floor(Math.random() * mults.length)];
+        const others = mults.filter(x => x !== p);
+        const q = others[Math.floor(Math.random() * others.length)];
+        const permA = shuffle([0, 1, 2, 3, 4, 5, 6]);
+        const permB = shuffle([0, 1, 2, 3, 4, 5, 6]);
+        const dr = Math.floor(Math.random() * N);
+        const dc = Math.floor(Math.random() * N);
+
+        const g = Array.from({ length: N }, () => Array(N).fill(0));
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const rr = (r + dr) % N;
+            const cc = (c + dc) % N;
+            const a = (rr + p * cc) % N;
+            const b = (rr + q * cc) % N;
+            g[r][c] = 7 * permA[a] + permB[b] + 1;
+          }
+        }
+        return g;
+      }
+
+      function isValidMagicSquare(g) {
+        const seen = new Set();
+        let d1 = 0, d2 = 0;
+        for (let r = 0; r < N; r++) {
+          let rs = 0, cs = 0;
+          for (let c = 0; c < N; c++) {
+            const v = g[r][c];
+            if (!Number.isInteger(v) || v < 1 || v > MAX_NUM) return false;
+            seen.add(v);
+            rs += v;
+            cs += g[c][r];
+          }
+          if (rs !== TARGET || cs !== TARGET) return false;
+          d1 += g[r][r];
+          d2 += g[r][N - 1 - r];
+        }
+        return seen.size === MAX_NUM && d1 === TARGET && d2 === TARGET;
+      }
+
+      function generateMagicSquare() {
+        const candidate = Math.random() < 0.45 ? generateSiamese7() : generatePanmagic7();
+        return isValidMagicSquare(candidate) ? candidate : generateSiamese7();
+      }
+
+      function pickClueMask(clueCount) {
+        const mask = Array.from({ length: N }, () => Array(N).fill(false));
+        if (clueCount <= 0) return mask;
+        const basePerRow = Math.floor(clueCount / N);
+        let extra = clueCount % N;
+        for (const r of shuffle([0, 1, 2, 3, 4, 5, 6])) {
+          const count = basePerRow + (extra > 0 ? 1 : 0);
+          if (extra > 0) extra--;
+          for (const c of shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, count)) {
+            mask[r][c] = true;
+          }
+        }
+        return mask;
+      }
+
+      // ---------- Persistence ----------
+      function getElapsedSeconds() {
+        if (won || revealed) return elapsedBase;
+        return elapsedBase + Math.floor((Date.now() - timerStart) / 1000);
+      }
+
+      function saveGame() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            difficulty,
+            solution,
+            fixed,
+            board,
+            hinted,
+            selected,
+            moves,
+            won,
+            revealed,
+            elapsed: getElapsedSeconds()
+          }));
+        } catch {}
+      }
+
+      function loadSavedGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.board) || data.board.length !== N || !Array.isArray(data.solution) || !isValidMagicSquare(data.solution)) {
+            return false;
+          }
+          difficulty = DIFF_CLUES[data.difficulty] !== undefined ? data.difficulty : 'easy';
+          solution = data.solution;
+          fixed = data.fixed;
+          board = data.board;
+          hinted = data.hinted || Array.from({ length: N }, () => Array(N).fill(false));
+          selected = data.selected || findFirstEditableEmpty() || { r: 0, c: 0 };
+          moves = Number(data.moves) || 0;
+          won = Boolean(data.won);
+          revealed = Boolean(data.revealed);
+          elapsedBase = Number(data.elapsed) || 0;
+          timerStart = Date.now();
+          undoStack = [];
+          freshInput = true;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      // ---------- DOM Construction ----------
+      function buildBoardDOM() {
+        boardGridEl.innerHTML = '';
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ms-cell tabular';
+            btn.setAttribute('aria-label', `第 ${r + 1} 行 第 ${c + 1} 列`);
+            btn.addEventListener('click', () => selectCell(r, c));
+            cellEls[r][c] = btn;
+            boardGridEl.appendChild(btn);
+          }
+          const rs = document.createElement('div');
+          rs.className = 'sum-badge row-sum tabular';
+          rs.title = `第 ${r + 1} 行總和（目標 175）`;
+          rs.innerHTML = '<span class="sum-val">0</span>';
+          rowSumEls[r] = rs;
+          boardGridEl.appendChild(rs);
+        }
+
+        for (let c = 0; c < N; c++) {
+          const cs = document.createElement('div');
+          cs.className = 'sum-badge col-sum tabular';
+          cs.title = `第 ${c + 1} 列總和（目標 175）`;
+          cs.innerHTML = '<span class="sum-val">0</span>';
+          colSumEls[c] = cs;
+          boardGridEl.appendChild(cs);
+        }
+
+        diagMainEl = document.createElement('div');
+        diagMainEl.className = 'sum-badge diag-sum tabular';
+        diagMainEl.title = '主對角線之和（左上至右下，目標 175）';
+        diagMainEl.innerHTML = '<span style="opacity:0.75">↘</span><span class="sum-val">0</span>';
+        boardGridEl.appendChild(diagMainEl);
+      }
+
+      function buildPickerDOM() {
+        pickerGridEl.innerHTML = '';
+        for (let num = 1; num <= MAX_NUM; num++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-chip tabular';
+          btn.textContent = String(num);
+          btn.addEventListener('click', () => enterExactNumber(num));
+          pickerBtnEls[num] = btn;
+          pickerGridEl.appendChild(btn);
+        }
+      }
+
+      // ---------- Game Lifecycle ----------
+      function startTimerLoop() {
+        if (timerHandle) clearInterval(timerHandle);
+        updateTimerDisplay();
+        timerHandle = setInterval(() => {
+          updateTimerDisplay();
+          if (!won && !revealed) saveGame();
+        }, 1000);
+      }
+
+      function formatTime(secs) {
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function updateTimerDisplay() {
+        statTimerEl.textContent = formatTime(getElapsedSeconds());
+      }
+
+      function startNewGame(diff = difficulty) {
+        difficulty = diff;
+        solution = generateMagicSquare();
+        fixed = pickClueMask(DIFF_CLUES[difficulty]);
+        board = Array.from({ length: N }, (_, r) =>
+          Array.from({ length: N }, (_, c) => (fixed[r][c] ? solution[r][c] : 0))
+        );
+        hinted = Array.from({ length: N }, () => Array(N).fill(false));
+        undoStack = [];
+        moves = 0;
+        won = false;
+        revealed = false;
+        freshInput = true;
+        elapsedBase = 0;
+        timerStart = Date.now();
+        victoryBannerEl.classList.add('hidden');
+        selected = findFirstEditableEmpty() || { r: 0, c: 0 };
+
+        startTimerLoop();
+        updateDifficultyUI();
+        renderAll();
+      }
+
+      function resetCurrentPuzzle() {
+        if (won || revealed) {
+          timerStart = Date.now();
+        }
+        won = false;
+        revealed = false;
+        victoryBannerEl.classList.add('hidden');
+        pushUndo();
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!fixed[r][c]) {
+              board[r][c] = 0;
+              hinted[r][c] = false;
+            }
+          }
+        }
+        freshInput = true;
+        const first = findFirstEditableEmpty();
+        if (first) selected = first;
+        renderAll();
+      }
+
+      function revealSolution() {
+        pushUndo();
+        elapsedBase = getElapsedSeconds();
+        revealed = true;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!fixed[r][c]) {
+              board[r][c] = solution[r][c];
+              hinted[r][c] = true;
+            }
+          }
+        }
+        freshInput = true;
+        renderAll();
+      }
+
+      function applyHint() {
+        if (won) return;
+        let target = null;
+        if (isValidCoord(selected.r, selected.c) && !fixed[selected.r][selected.c] && board[selected.r][selected.c] !== solution[selected.r][selected.c]) {
+          target = { r: selected.r, c: selected.c };
+        } else {
+          const candidates = [];
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (!fixed[r][c] && board[r][c] !== solution[r][c]) candidates.push({ r, c });
+            }
+          }
+          if (candidates.length === 0) return;
+          target = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        pushUndo();
+        selected = target;
+        board[target.r][target.c] = solution[target.r][target.c];
+        hinted[target.r][target.c] = true;
+        freshInput = true;
+        moves++;
+        renderAll();
+      }
+
+      // ---------- Selection & Input ----------
+      function isValidCoord(r, c) {
+        return r >= 0 && r < N && c >= 0 && c < N;
+      }
+
+      function findFirstEditableEmpty() {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!fixed[r][c] && board[r][c] === 0) return { r, c };
+          }
+        }
+        return null;
+      }
+
+      function findNextEditableEmpty(fromR, fromC) {
+        const startIdx = isValidCoord(fromR, fromC) ? fromR * N + fromC : -1;
+        for (let step = 1; step <= MAX_NUM; step++) {
+          const idx = (startIdx + step) % MAX_NUM;
+          const r = Math.floor(idx / N), c = idx % N;
+          if (!fixed[r][c] && board[r][c] === 0) return { r, c };
+        }
+        for (let step = 1; step <= MAX_NUM; step++) {
+          const idx = (startIdx + step) % MAX_NUM;
+          const r = Math.floor(idx / N), c = idx % N;
+          if (!fixed[r][c]) return { r, c };
+        }
+        return null;
+      }
+
+      function selectCell(r, c) {
+        if (!isValidCoord(r, c)) return;
+        selected = { r, c };
+        freshInput = true;
+        renderAll();
+      }
+
+      function moveSelection(dir) {
+        let { r, c } = selected;
+        if (!isValidCoord(r, c)) { r = 0; c = 0; }
+        else {
+          if (dir === 'up') r = (r - 1 + N) % N;
+          if (dir === 'down') r = (r + 1) % N;
+          if (dir === 'left') c = (c - 1 + N) % N;
+          if (dir === 'right') c = (c + 1) % N;
+        }
+        selectCell(r, c);
+      }
+
+      function ensureEditableSelected() {
+        if (isValidCoord(selected.r, selected.c) && !fixed[selected.r][selected.c]) return true;
+        const next = findFirstEditableEmpty();
+        if (next) {
+          selected = next;
+          freshInput = true;
+          return true;
+        }
+        return false;
+      }
+
+      function pushUndo() {
+        undoStack.push({
+          board: board.map(row => row.slice()),
+          hinted: hinted.map(row => row.slice()),
+          selected: { ...selected }
+        });
+        if (undoStack.length > 80) undoStack.shift();
+      }
+
+      function undo() {
+        if (undoStack.length === 0) return;
+        const snap = undoStack.pop();
+        board = snap.board;
+        hinted = snap.hinted;
+        selected = snap.selected;
+        freshInput = true;
+        if (won || revealed) timerStart = Date.now();
+        won = false;
+        revealed = false;
+        victoryBannerEl.classList.add('hidden');
+        renderAll();
+      }
+
+      function inputDigit(d) {
+        if (won) return;
+        if (!ensureEditableSelected()) return;
+        const { r, c } = selected;
+        const cur = board[r][c];
+
+        if (freshInput || cur === 0) {
+          if (d === 0) return;
+          pushUndo();
+          board[r][c] = d;
+          hinted[r][c] = false;
+          moves++;
+          freshInput = d >= 5;
+        } else {
+          const combined = cur * 10 + d;
+          if (combined >= 1 && combined <= MAX_NUM) {
+            pushUndo();
+            board[r][c] = combined;
+            hinted[r][c] = false;
+            moves++;
+            freshInput = true;
+            if (toggleAutoNextEl.checked) {
+              const next = findNextEditableEmpty(r, c);
+              if (next) selected = next;
+            }
+          } else {
+            if (d === 0) return;
+            pushUndo();
+            board[r][c] = d;
+            hinted[r][c] = false;
+            moves++;
+            freshInput = d >= 5;
+          }
+        }
+        renderAll();
+      }
+
+      function enterExactNumber(num) {
+        if (won) return;
+        if (!ensureEditableSelected()) return;
+        const { r, c } = selected;
+        pushUndo();
+        board[r][c] = num;
+        hinted[r][c] = false;
+        moves++;
+        freshInput = true;
+        if (toggleAutoNextEl.checked) {
+          const next = findNextEditableEmpty(r, c);
+          if (next) selected = next;
+        }
+        renderAll();
+      }
+
+      function backspaceCell() {
+        if (won) return;
+        if (!isValidCoord(selected.r, selected.c) || fixed[selected.r][selected.c]) return;
+        const { r, c } = selected;
+        const cur = board[r][c];
+        if (cur === 0) return;
+
+        pushUndo();
+        if (cur >= 10) {
+          board[r][c] = Math.floor(cur / 10);
+          freshInput = false;
+        } else {
+          board[r][c] = 0;
+          freshInput = true;
+        }
+        hinted[r][c] = false;
+        renderAll();
+      }
+
+      function clearCell() {
+        if (won) return;
+        if (!isValidCoord(selected.r, selected.c) || fixed[selected.r][selected.c]) return;
+        const { r, c } = selected;
+        if (board[r][c] === 0) return;
+
+        pushUndo();
+        board[r][c] = 0;
+        hinted[r][c] = false;
+        freshInput = true;
+        renderAll();
+      }
+
+      function advanceToNextEmpty() {
+        const next = findNextEditableEmpty(selected.r, selected.c);
+        if (next) {
+          selected = next;
+          freshInput = true;
+          renderAll();
+        }
+      }
+
+      // ---------- Validation & Render ----------
+      function computeStats() {
+        const counts = Array(MAX_NUM + 1).fill(0);
+        let filledCount = 0;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const v = board[r][c];
+            if (v >= 1 && v <= MAX_NUM) { counts[v]++; filledCount++; }
+          }
+        }
+
+        const duplicates = new Set();
+        for (let n = 1; n <= MAX_NUM; n++) if (counts[n] > 1) duplicates.add(n);
+
+        const rowInfo = [];
+        const colInfo = [];
+        for (let i = 0; i < N; i++) {
+          let rSum = 0, rFill = 0, cSum = 0, cFill = 0;
+          for (let j = 0; j < N; j++) {
+            if (board[i][j] > 0) { rSum += board[i][j]; rFill++; }
+            if (board[j][i] > 0) { cSum += board[j][i]; cFill++; }
+          }
+          rowInfo.push({ sum: rSum, filled: rFill });
+          colInfo.push({ sum: cSum, filled: cFill });
+        }
+
+        let d1Sum = 0, d1Fill = 0, d2Sum = 0, d2Fill = 0;
+        for (let i = 0; i < N; i++) {
+          if (board[i][i] > 0) { d1Sum += board[i][i]; d1Fill++; }
+          if (board[i][N - 1 - i] > 0) { d2Sum += board[i][N - 1 - i]; d2Fill++; }
+        }
+
+        let completedLines = 0;
+        rowInfo.forEach(x => { if (x.filled === N && x.sum === TARGET) completedLines++; });
+        colInfo.forEach(x => { if (x.filled === N && x.sum === TARGET) completedLines++; });
+        if (d1Fill === N && d1Sum === TARGET) completedLines++;
+        if (d2Fill === N && d2Sum === TARGET) completedLines++;
+
+        const unusedCount = counts.slice(1).filter(c => c === 0).length;
+        return {
+          counts, duplicates, filledCount, unusedCount,
+          rowInfo, colInfo,
+          d1: { sum: d1Sum, filled: d1Fill },
+          d2: { sum: d2Sum, filled: d2Fill },
+          completedLines
+        };
+      }
+
+      function applySumBadgeState(el, info, isActive) {
+        el.querySelector('.sum-val').textContent = String(info.sum);
+        el.classList.remove('sum-ok', 'sum-bad', 'sum-active');
+        if (info.filled === N && info.sum === TARGET) el.classList.add('sum-ok');
+        else if (info.sum > TARGET || (info.filled === N && info.sum !== TARGET)) el.classList.add('sum-bad');
+        else if (isActive) el.classList.add('sum-active');
+      }
+
+      function renderAll() {
+        const stats = computeStats();
+        const { r: selR, c: selC } = selected;
+        const hasSel = isValidCoord(selR, selC);
+        const selOnMainDiag = hasSel && selR === selC;
+        const selOnAntiDiag = hasSel && selR + selC === N - 1;
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const el = cellEls[r][c];
+            const val = board[r][c];
+            const isSel = r === selR && c === selC;
+            const isFix = fixed[r][c];
+            const isDup = val > 0 && stats.duplicates.has(val);
+            const isPeer = hasSel && !isSel && (r === selR || c === selC);
+            const isDiagPeer = hasSel && !isSel && !isPeer && ((selOnMainDiag && r === c) || (selOnAntiDiag && r + c === N - 1));
+            const isTyping = isSel && !isFix && !freshInput && val >= 1 && val <= 4;
+
+            el.textContent = val > 0 ? String(val) : '';
+            el.classList.toggle('is-fixed', isFix);
+            el.classList.toggle('is-user', !isFix && val > 0);
+            el.classList.toggle('is-hinted', !isFix && hinted[r][c]);
+            el.classList.toggle('is-selected', isSel);
+            el.classList.toggle('is-peer', isPeer);
+            el.classList.toggle('is-diag-peer', isDiagPeer);
+            el.classList.toggle('is-duplicate', isDup);
+            el.classList.toggle('is-typing', isTyping);
+          }
+        }
+
+        for (let i = 0; i < N; i++) {
+          applySumBadgeState(rowSumEls[i], stats.rowInfo[i], hasSel && selR === i);
+          applySumBadgeState(colSumEls[i], stats.colInfo[i], hasSel && selC === i);
+        }
+        applySumBadgeState(diagMainEl, stats.d1, selOnMainDiag);
+        applySumBadgeState(sumDiagAntiEl, stats.d2, selOnAntiDiag);
+
+        statProgressEl.textContent = `${stats.filledCount}/${MAX_NUM}`;
+        statLinesEl.textContent = `${stats.completedLines}/16`;
+        remainingCountEl.textContent = String(stats.unusedCount);
+        pickerRemEl.textContent = `餘 ${stats.unusedCount}`;
+        btnUndo.disabled = undoStack.length === 0;
+
+        if (stats.duplicates.size > 0) {
+          const list = Array.from(stats.duplicates).sort((a, b) => a - b).slice(0, 5).join(', ');
+          dupWarningTextEl.textContent = `重複數字：${list}${stats.duplicates.size > 5 ? '…' : ''}`;
+          dupWarningEl.classList.remove('hidden');
+        } else {
+          dupWarningEl.classList.add('hidden');
+        }
+
+        if (hasSel) {
+          const val = board[selR][selC];
+          const isFix = fixed[selR][selC];
+          const rRemain = TARGET - stats.rowInfo[selR].sum;
+          const cRemain = TARGET - stats.colInfo[selC].sum;
+          const rEmpty = N - stats.rowInfo[selR].filled;
+          const cEmpty = N - stats.colInfo[selC].filled;
+
+          cellContextEl.innerHTML = `
+            <strong class="tabular">第 ${selR + 1} 行 · 第 ${selC + 1} 列</strong>
+            <span style="opacity:0.4">|</span>
+            <span class="tabular">行尚欠 <strong>${rRemain}</strong> (${rEmpty}空)</span>
+            <span style="opacity:0.4">·</span>
+            <span class="tabular">列尚欠 <strong>${cRemain}</strong> (${cEmpty}空)</span>
+          `;
+
+          padCoordEl.textContent = `第 ${selR + 1} 行 · 第 ${selC + 1} 列${isFix ? '（預設鎖定）' : ''}`;
+          if (isFix) {
+            padHintSubEl.textContent = '此格為預設題目，請點選其他空格';
+          } else if (!freshInput && val >= 1 && val <= 4) {
+            padHintSubEl.textContent = `可再按一位數組成 ${val}0–${val}9，或按下一格`;
+          } else {
+            padHintSubEl.textContent = `行欠 ${rRemain} · 列欠 ${cRemain}`;
+          }
+          padDisplayEl.textContent = val > 0 ? String(val) : '—';
+        }
+
+        const curVal = hasSel ? board[selR][selC] : 0;
+        for (let num = 1; num <= MAX_NUM; num++) {
+          const btn = pickerBtnEls[num];
+          const count = stats.counts[num];
+          btn.classList.toggle('is-used', count === 1 && num !== curVal);
+          btn.classList.toggle('is-dup', count > 1);
+          btn.classList.toggle('is-current', count === 1 && num === curVal);
+        }
+
+        if (!won && !revealed && stats.filledCount === MAX_NUM && stats.duplicates.size === 0 && stats.completedLines === 16) {
+          elapsedBase = getElapsedSeconds();
+          won = true;
+          updateTimerDisplay();
+          victoryDetailEl.textContent = `用時 ${formatTime(elapsedBase)}，共操作 ${moves} 次。所有行、列及對角線之和皆為 175！`;
+          victoryBannerEl.classList.remove('hidden');
+        } else if (won) {
+          victoryDetailEl.textContent = `用時 ${formatTime(elapsedBase)}，共操作 ${moves} 次。所有行、列及對角線之和皆為 175！`;
+          victoryBannerEl.classList.remove('hidden');
+        }
+
+        saveGame();
+      }
+
+      function updateDifficultyUI() {
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.diff === difficulty);
+        });
+      }
+
+      function switchTab(tab) {
+        const isKeypad = tab === 'keypad';
+        document.getElementById('panel-keypad').classList.toggle('hidden', !isKeypad);
+        document.getElementById('panel-picker').classList.toggle('hidden', isKeypad);
+        document.getElementById('tab-keypad').classList.toggle('is-active', isKeypad);
+        document.getElementById('tab-keypad').setAttribute('aria-selected', String(isKeypad));
+        document.getElementById('tab-picker').classList.toggle('is-active', !isKeypad);
+        document.getElementById('tab-picker').setAttribute('aria-selected', String(!isKeypad));
+      }
+
+      // ---------- Events ----------
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => startNewGame(btn.dataset.diff));
+      });
+
+      btnTheme.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        savePrefs({ theme: next });
+      });
+
+      document.getElementById('btn-swap-side').addEventListener('click', () => {
+        const isLeft = workspaceEl.classList.toggle('keypad-left');
+        savePrefs({ keypadLeft: isLeft });
+      });
+
+      toggleAutoNextEl.addEventListener('change', () => {
+        savePrefs({ autoNext: toggleAutoNextEl.checked });
+      });
+
+      document.getElementById('btn-undo').addEventListener('click', undo);
+      document.getElementById('btn-hint').addEventListener('click', applyHint);
+      document.getElementById('btn-reset').addEventListener('click', resetCurrentPuzzle);
+      document.getElementById('btn-solve').addEventListener('click', revealSolution);
+      document.getElementById('btn-new').addEventListener('click', () => startNewGame(difficulty));
+      document.getElementById('btn-victory-new').addEventListener('click', () => startNewGame(difficulty));
+
+      document.getElementById('tab-keypad').addEventListener('click', () => switchTab('keypad'));
+      document.getElementById('tab-picker').addEventListener('click', () => switchTab('picker'));
+      document.getElementById('btn-goto-picker').addEventListener('click', () => switchTab('picker'));
+
+      document.querySelectorAll('[data-digit]').forEach(btn => {
+        btn.addEventListener('click', () => inputDigit(Number(btn.dataset.digit)));
+      });
+
+      document.getElementById('key-backspace').addEventListener('click', backspaceCell);
+      document.getElementById('key-clear').addEventListener('click', clearCell);
+      document.getElementById('key-next').addEventListener('click', advanceToNextEmpty);
+      document.getElementById('picker-clear').addEventListener('click', clearCell);
+      document.getElementById('picker-next').addEventListener('click', advanceToNextEmpty);
+
+      document.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => moveSelection(btn.dataset.move));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey) {
+          if (e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+          return;
+        }
+        if (e.key >= '0' && e.key <= '9') { e.preventDefault(); inputDigit(Number(e.key)); }
+        else if (e.key === 'Backspace') { e.preventDefault(); backspaceCell(); }
+        else if (e.key === 'Delete') { e.preventDefault(); clearCell(); }
+        else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); advanceToNextEmpty(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection('up'); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection('down'); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelection('left'); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelection('right'); }
+      });
+
+      // Boot
+      initPrefs();
+      buildBoardDOM();
+      buildPickerDOM();
+      if (loadSavedGame()) {
+        updateDifficultyUI();
+        startTimerLoop();
+        renderAll();
+      } else {
+        startNewGame('easy');
+      }
+    })();
+  </script>
+</body>
+</html>
